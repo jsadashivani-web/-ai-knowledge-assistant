@@ -1,10 +1,16 @@
+
 import multer from "multer";
 import path from "path";
 import fs from "fs";
+import os from "os";
 
-// Create uploads folder if it doesn't exist
-const uploadDirectory = path.join(process.cwd(), "uploads");
+// Use temporary storage on Vercel
+// Use normal uploads folder on Render and local development
+const uploadDirectory = process.env.VERCEL
+  ? path.join(os.tmpdir(), "uploads")
+  : path.join(process.cwd(), "uploads");
 
+// Create uploads directory if it doesn't exist
 if (!fs.existsSync(uploadDirectory)) {
   fs.mkdirSync(uploadDirectory, { recursive: true });
 }
@@ -19,18 +25,24 @@ const storage = multer.diskStorage({
     const uniqueName =
       Date.now() + "-" + Math.round(Math.random() * 1e9);
 
-    cb(null, uniqueName + path.extname(file.originalname).toLowerCase());
+    cb(
+      null,
+      uniqueName + path.extname(file.originalname).toLowerCase()
+    );
   }
 });
 
 // Allow only PDF, TXT and MD files
 const fileFilter = (req, file, cb) => {
   const allowedExtensions = [".pdf", ".txt", ".md"];
+
   const extension = path.extname(file.originalname).toLowerCase();
 
   if (!allowedExtensions.includes(extension)) {
     return cb(
-      new Error("Unsupported file type. Please upload PDF, TXT or MD files.")
+      new Error(
+        "Unsupported file type. Please upload PDF, TXT or MD files."
+      )
     );
   }
 
