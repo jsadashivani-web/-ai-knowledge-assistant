@@ -14,11 +14,25 @@ const app = express();
 // Security Middleware
 app.use(helmet());
 
-app.use(cors({
-  origin: "http://localhost:5173",
-  methods: ["GET", "POST", "PUT", "DELETE"],
-  allowedHeaders: ["Content-Type", "Authorization"]
-}));
+// CORS Configuration
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://ai-knowledge-assistant-vnwh.vercel.app"
+];
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+  })
+);
 
 // Body Parser
 app.use(express.json({ limit: "1mb" }));
