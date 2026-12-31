@@ -75,7 +75,7 @@ ai-knowledge-assistant/
 ### 1. Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone  https://github.com/jsadashivani-web/-ai-knowledge-assistant.git
 ```
 
 ### 2. Backend Setup
@@ -91,9 +91,10 @@ Add the following environment variables:
 
 ```env
 PORT=5000
-MONGODB_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
-GEMINI_API_KEY=your_gemini_api_key
+MONGODB_URI=mongodb+srv://jsadashivani_db_user:SlDtVWLNEfQDleqY@cluster0.gty94vq.mongodb.net/ai_knowledge_assistant?retryWrites=true&w=majority
+
+JWT_SECRET=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMzNkMzUzMmYzZjQ5MjQxNGI5OTI0MCIsImlhdCI6MTc5ODYxMzI3NSwiZXhwIjoxNzk4Njk5Njc1fQ.eK7_3FdVH4w8QNeXbEtrTADewnWYM2kc4Lui7hO7LUo 
+GEMINI_API_KEY = ***************************
 ```
 
 Start the backend:
