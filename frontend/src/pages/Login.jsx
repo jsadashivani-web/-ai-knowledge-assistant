@@ -1,27 +1,30 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+
+const API_URL = "https://ai-knowledge-assistant-nv85.onrender.com";
 
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
+    setLoading(true);
 
     try {
-      const response = await fetch(
-        "http://localhost:5000/api/auth/login",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ email, password })
-        }
-      );
+      const response = await fetch(`${API_URL}/api/auth/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ email, password })
+      });
 
       const data = await response.json();
 
@@ -29,11 +32,18 @@ function Login() {
         throw new Error(data.message || "Login failed");
       }
 
+      if (!data.token) {
+        throw new Error("Login successful, but token was not received.");
+      }
+
       localStorage.setItem("token", data.token);
+
       navigate("/dashboard");
 
     } catch (error) {
-      setError(error.message);
+      setError(error.message || "Something went wrong.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -88,9 +98,10 @@ function Login() {
 
           <button
             type="submit"
-            className="w-full bg-blue-600 text-white p-3 rounded-lg font-semibold hover:bg-blue-700 transition"
+            disabled={loading}
+            className="w-full bg-blue-600 text-white p-3 rounded-lg font-semibold hover:bg-blue-700 transition disabled:opacity-50"
           >
-            Login
+            {loading ? "Logging in..." : "Login"}
           </button>
 
         </form>

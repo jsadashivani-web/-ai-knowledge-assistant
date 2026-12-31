@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import AskQuestion from "./AskQuestion.jsx";
 import DocumentPreview from "./DocumentPreview.jsx";
 
+const API_URL = "https://ai-knowledge-assistant-nv85.onrender.com";
+
 function DocumentList() {
   const [documents, setDocuments] = useState([]);
   const [message, setMessage] = useState("");
@@ -12,9 +14,14 @@ function DocumentList() {
     try {
       const token = localStorage.getItem("token");
 
+      if (!token) {
+        setMessage("Please log in to view your documents.");
+        return;
+      }
+
       const url = search.trim()
-        ? `http://localhost:5000/api/documents/search?search=${encodeURIComponent(search)}`
-        : "http://localhost:5000/api/documents";
+        ? `${API_URL}/api/documents/search?search=${encodeURIComponent(search)}`
+        : `${API_URL}/api/documents`;
 
       const response = await fetch(url, {
         headers: {
@@ -45,7 +52,6 @@ function DocumentList() {
     };
   }, [search]);
 
-  // Delete Document
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this document?")) {
       return;
@@ -55,7 +61,7 @@ function DocumentList() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `http://localhost:5000/api/documents/${id}`,
+        `${API_URL}/api/documents/${id}`,
         {
           method: "DELETE",
           headers: {
@@ -83,7 +89,6 @@ function DocumentList() {
     }
   };
 
-  // Download Document
   const handleDownload = async (id, fileName) => {
     try {
       setDownloading(id);
@@ -92,7 +97,7 @@ function DocumentList() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `http://localhost:5000/api/documents/${id}/download`,
+        `${API_URL}/api/documents/${id}/download`,
         {
           headers: {
             Authorization: `Bearer ${token}`
@@ -128,7 +133,6 @@ function DocumentList() {
 
   return (
     <div className="bg-white p-6 rounded-xl shadow-md mt-6">
-
       <h2 className="text-xl font-bold mb-4">
         Uploaded Documents
       </h2>
@@ -155,9 +159,7 @@ function DocumentList() {
             key={document._id}
             className="border p-4 rounded-lg mb-3"
           >
-
             <div className="flex flex-wrap justify-between items-center gap-3">
-
               <div>
                 <h3 className="font-semibold">
                   {document.title}
@@ -169,7 +171,6 @@ function DocumentList() {
               </div>
 
               <div className="flex gap-2">
-
                 <button
                   onClick={() =>
                     handleDownload(document._id, document.title)
@@ -188,18 +189,15 @@ function DocumentList() {
                 >
                   Delete
                 </button>
-
               </div>
             </div>
 
             <AskQuestion documentId={document._id} />
 
             <DocumentPreview documentId={document._id} />
-
           </div>
         ))
       )}
-
     </div>
   );
 }

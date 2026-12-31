@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+const API_URL = "https://ai-knowledge-assistant-nv85.onrender.com";
+
 function UploadDocument() {
   const [file, setFile] = useState(null);
   const [message, setMessage] = useState("");
@@ -17,13 +19,17 @@ function UploadDocument() {
       setLoading(true);
       setMessage("");
 
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        throw new Error("Please log in before uploading a document.");
+      }
+
       const formData = new FormData();
       formData.append("file", file);
 
-      const token = localStorage.getItem("token");
-
       const response = await fetch(
-        "http://localhost:5000/api/documents/upload",
+        `${API_URL}/api/documents/upload`,
         {
           method: "POST",
           headers: {
@@ -42,10 +48,8 @@ function UploadDocument() {
       setMessage("Document uploaded successfully!");
       setFile(null);
 
-      // Notify document list to refresh
       window.dispatchEvent(new Event("documentUploaded"));
 
-      // Reset file input
       e.target.reset();
 
     } catch (error) {
@@ -57,13 +61,11 @@ function UploadDocument() {
 
   return (
     <div className="bg-white p-6 rounded-xl shadow-md mt-6">
-
       <h2 className="text-xl font-bold mb-4">
         Upload Document
       </h2>
 
       <form onSubmit={handleUpload}>
-
         <input
           type="file"
           accept=".pdf,.txt,.md"
@@ -78,7 +80,6 @@ function UploadDocument() {
         >
           {loading ? "Uploading..." : "Upload Document"}
         </button>
-
       </form>
 
       {message && (
@@ -86,7 +87,6 @@ function UploadDocument() {
           {message}
         </p>
       )}
-
     </div>
   );
 }

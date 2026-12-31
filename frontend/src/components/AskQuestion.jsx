@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+const API_URL = "https://ai-knowledge-assistant-nv85.onrender.com";
+
 function AskQuestion({ documentId }) {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
@@ -8,15 +10,18 @@ function AskQuestion({ documentId }) {
   const [historyLoading, setHistoryLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Fetch Previous Conversations
   const fetchChatHistory = async () => {
     try {
       setHistoryLoading(true);
 
       const token = localStorage.getItem("token");
 
+      if (!token) {
+        throw new Error("Please log in to view chat history.");
+      }
+
       const response = await fetch(
-        `http://localhost:5000/api/documents/${documentId}/chats`,
+        `${API_URL}/api/documents/${documentId}/chats`,
         {
           headers: {
             Authorization: `Bearer ${token}`
@@ -39,12 +44,10 @@ function AskQuestion({ documentId }) {
     }
   };
 
-  // Load History When Component Opens
   useEffect(() => {
     fetchChatHistory();
   }, [documentId]);
 
-  // Ask AI Question
   const handleAsk = async (e) => {
     e.preventDefault();
 
@@ -60,8 +63,12 @@ function AskQuestion({ documentId }) {
 
       const token = localStorage.getItem("token");
 
+      if (!token) {
+        throw new Error("Please log in before asking a question.");
+      }
+
       const response = await fetch(
-        `http://localhost:5000/api/documents/${documentId}/ask`,
+        `${API_URL}/api/documents/${documentId}/ask`,
         {
           method: "POST",
           headers: {
@@ -79,10 +86,8 @@ function AskQuestion({ documentId }) {
       }
 
       setAnswer(data.answer);
-
       setQuestion("");
 
-      // Refresh Previous Conversations
       await fetchChatHistory();
 
     } catch (error) {
@@ -94,14 +99,11 @@ function AskQuestion({ documentId }) {
 
   return (
     <div className="mt-4 border-t pt-4">
-
       <h3 className="text-lg font-bold mb-3">
         AI Knowledge Assistant
       </h3>
 
-      {/* Ask Question */}
       <form onSubmit={handleAsk}>
-
         <input
           type="text"
           placeholder="Ask a question about this document..."
@@ -117,17 +119,12 @@ function AskQuestion({ documentId }) {
         >
           {loading ? "Thinking..." : "Ask AI"}
         </button>
-
       </form>
 
-      {/* Error Message */}
       {error && (
-        <p className="text-red-600 mt-3">
-          {error}
-        </p>
+        <p className="text-red-600 mt-3">{error}</p>
       )}
 
-      {/* Latest AI Answer */}
       {answer && (
         <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg mt-4">
           <h4 className="font-bold mb-2 text-blue-700">
@@ -140,32 +137,24 @@ function AskQuestion({ documentId }) {
         </div>
       )}
 
-      {/* Previous Conversations */}
       <div className="mt-6">
-
         <h3 className="text-lg font-bold mb-3">
           Chat History
         </h3>
 
         {historyLoading ? (
-          <p className="text-gray-500">
-            Loading conversations...
-          </p>
+          <p className="text-gray-500">Loading conversations...</p>
         ) : chatHistory.length === 0 ? (
           <p className="text-gray-500">
             No previous conversations yet.
           </p>
         ) : (
-
           <div className="space-y-4">
-
             {chatHistory.map((chat) => (
-
               <div
                 key={chat._id}
                 className="border rounded-lg p-4 bg-gray-50"
               >
-
                 <p className="font-semibold text-blue-700">
                   You asked:
                 </p>
@@ -185,17 +174,11 @@ function AskQuestion({ documentId }) {
                 <p className="text-xs text-gray-500 mt-3">
                   {new Date(chat.createdAt).toLocaleString()}
                 </p>
-
               </div>
-
             ))}
-
           </div>
-
         )}
-
       </div>
-
     </div>
   );
 }

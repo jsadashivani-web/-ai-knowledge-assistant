@@ -1,5 +1,8 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+
+const API_URL = "https://ai-knowledge-assistant-nv85.onrender.com";
 
 function Register() {
   const [name, setName] = useState("");
@@ -7,24 +10,24 @@ function Register() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
+
   const navigate = useNavigate();
 
   const handleRegister = async (e) => {
     e.preventDefault();
     setError("");
     setSuccess("");
+    setLoading(true);
 
     try {
-      const response = await fetch(
-        "http://localhost:5000/api/auth/register",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ name, email, password })
-        }
-      );
+      const response = await fetch(`${API_URL}/api/auth/register`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ name, email, password })
+      });
 
       const data = await response.json();
 
@@ -39,7 +42,9 @@ function Register() {
       }, 1500);
 
     } catch (error) {
-      setError(error.message);
+      setError(error.message || "Registration failed");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -79,7 +84,7 @@ function Register() {
           <input
             type="text"
             placeholder="Enter your full name"
-            className="w-full border border-gray-300 p-3 rounded-lg mb-5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full border border-gray-300 p-3 rounded-lg mb-5"
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
@@ -92,7 +97,7 @@ function Register() {
           <input
             type="email"
             placeholder="Enter your email"
-            className="w-full border border-gray-300 p-3 rounded-lg mb-5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full border border-gray-300 p-3 rounded-lg mb-5"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
@@ -105,7 +110,7 @@ function Register() {
           <input
             type="password"
             placeholder="Create a password"
-            className="w-full border border-gray-300 p-3 rounded-lg mb-6 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full border border-gray-300 p-3 rounded-lg mb-6"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
@@ -113,9 +118,10 @@ function Register() {
 
           <button
             type="submit"
-            className="w-full bg-blue-600 text-white p-3 rounded-lg font-semibold hover:bg-blue-700 transition"
+            disabled={loading}
+            className="w-full bg-blue-600 text-white p-3 rounded-lg font-semibold hover:bg-blue-700 disabled:opacity-50"
           >
-            Create Account
+            {loading ? "Creating account..." : "Create Account"}
           </button>
 
         </form>

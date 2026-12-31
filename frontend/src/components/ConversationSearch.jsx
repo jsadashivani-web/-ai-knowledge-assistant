@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+const API_URL = "https://ai-knowledge-assistant-nv85.onrender.com";
+
 function ConversationSearch() {
   const [search, setSearch] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
@@ -28,12 +30,8 @@ function ConversationSearch() {
 
         const [documentResponse, conversationResponse] =
           await Promise.all([
-            fetch("http://localhost:5000/api/documents", {
-              headers
-            }),
-            fetch("http://localhost:5000/api/documents/chats/search", {
-              headers
-            })
+            fetch(`${API_URL}/api/documents`, { headers }),
+            fetch(`${API_URL}/api/documents/chats/search`, { headers })
           ]);
 
         const documentData = await documentResponse.json();
@@ -41,13 +39,13 @@ function ConversationSearch() {
 
         if (!documentResponse.ok) {
           throw new Error(
-            documentData.message || "Failed to load documents"
+            documentData.message || "Failed to load documents."
           );
         }
 
         if (!conversationResponse.ok) {
           throw new Error(
-            conversationData.message || "Failed to load conversations"
+            conversationData.message || "Failed to load conversations."
           );
         }
 
@@ -64,8 +62,8 @@ function ConversationSearch() {
             : []
         );
 
-      } catch (error) {
-        setError(error.message);
+      } catch (err) {
+        setError(err.message || "Something went wrong.");
       } finally {
         setLoading(false);
       }
@@ -86,7 +84,9 @@ function ConversationSearch() {
       chat.question || "",
       chat.answer || "",
       chat.document?.title || ""
-    ].join(" ").toLowerCase();
+    ]
+      .join(" ")
+      .toLowerCase();
 
     const matchesSearch =
       !appliedSearch || searchText.includes(appliedSearch);
@@ -105,7 +105,6 @@ function ConversationSearch() {
         Search & Filter Conversations
       </h2>
 
-      {/* Search and Filter */}
       <form
         onSubmit={handleSearch}
         className="flex flex-col md:flex-row gap-3 mb-5"
@@ -153,28 +152,24 @@ function ConversationSearch() {
         </button>
       </form>
 
-      {/* Loading */}
       {loading && (
         <p className="text-blue-600">
           Loading previous conversations...
         </p>
       )}
 
-      {/* Error */}
       {error && (
         <p className="text-red-600 mb-4">
           {error}
         </p>
       )}
 
-      {/* Results Count */}
       {!loading && !error && (
         <p className="text-sm text-gray-500 mb-4">
           {filteredConversations.length} conversation(s) found
         </p>
       )}
 
-      {/* Conversation Results */}
       {!loading && !error && filteredConversations.length > 0 && (
         <div className="space-y-4">
           {filteredConversations.map((chat) => (
@@ -204,14 +199,15 @@ function ConversationSearch() {
               </p>
 
               <p className="text-xs text-gray-400 mt-4">
-                {new Date(chat.createdAt).toLocaleString()}
+                {chat.createdAt
+                  ? new Date(chat.createdAt).toLocaleString()
+                  : ""}
               </p>
             </div>
           ))}
         </div>
       )}
 
-      {/* Empty State */}
       {!loading && !error && filteredConversations.length === 0 && (
         <div className="text-center py-8 text-gray-500">
           No matching conversations found.

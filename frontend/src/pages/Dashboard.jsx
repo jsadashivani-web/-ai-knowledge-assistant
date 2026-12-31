@@ -5,6 +5,8 @@ import UploadDocument from "../components/UploadDocument.jsx";
 import DocumentList from "../components/DocumentList.jsx";
 import ConversationSearch from "../components/ConversationSearch.jsx";
 
+const API_URL = "https://ai-knowledge-assistant-nv85.onrender.com";
+
 function Dashboard() {
   const navigate = useNavigate();
 
@@ -13,19 +15,20 @@ function Dashboard() {
   const [recentUploads, setRecentUploads] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Fetch Dashboard Statistics
   const fetchDashboardData = async () => {
     try {
       const token = localStorage.getItem("token");
 
-      const response = await fetch(
-        "http://localhost:5000/api/documents",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
+      if (!token) {
+        navigate("/login");
+        return;
+      }
+
+      const response = await fetch(`${API_URL}/api/documents`, {
+        headers: {
+          Authorization: `Bearer ${token}`
         }
-      );
+      });
 
       if (response.status === 401) {
         localStorage.removeItem("token");
@@ -42,15 +45,12 @@ function Dashboard() {
       const documents = data.documents || data;
 
       setDocumentCount(documents.length);
-
-      // Display three recent uploads
       setRecentUploads(documents.slice(0, 3));
 
-      // Calculate total questions from document chat histories
       const chatResponses = await Promise.all(
         documents.map(async (document) => {
           const chatResponse = await fetch(
-            `http://localhost:5000/api/documents/${document._id}/chats`,
+            `${API_URL}/api/documents/${document._id}/chats`,
             {
               headers: {
                 Authorization: `Bearer ${token}`
@@ -100,8 +100,6 @@ function Dashboard() {
 
   return (
     <div className="min-h-screen bg-slate-100">
-
-      {/* Navbar */}
       <nav className="bg-white shadow-sm px-6 py-4">
         <div className="max-w-6xl mx-auto flex justify-between items-center">
           <h1 className="text-xl md:text-2xl font-bold text-blue-700">
@@ -118,8 +116,6 @@ function Dashboard() {
       </nav>
 
       <main className="max-w-6xl mx-auto px-4 py-10">
-
-        {/* Welcome Section */}
         <div className="bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-8 rounded-2xl shadow-lg">
           <h2 className="text-3xl font-bold mb-3">
             Welcome to Your Dashboard!
@@ -130,42 +126,29 @@ function Dashboard() {
           </p>
         </div>
 
-        {/* Statistics Section */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-
           <div className="bg-white p-6 rounded-xl shadow-md">
-            <h3 className="text-gray-500 font-medium">
-              Total Documents
-            </h3>
-
+            <h3 className="text-gray-500 font-medium">Total Documents</h3>
             <p className="text-3xl font-bold text-blue-600 mt-2">
               {loading ? "..." : documentCount}
             </p>
           </div>
 
           <div className="bg-white p-6 rounded-xl shadow-md">
-            <h3 className="text-gray-500 font-medium">
-              Questions Asked
-            </h3>
-
+            <h3 className="text-gray-500 font-medium">Questions Asked</h3>
             <p className="text-3xl font-bold text-purple-600 mt-2">
               {loading ? "..." : questionCount}
             </p>
           </div>
 
           <div className="bg-white p-6 rounded-xl shadow-md">
-            <h3 className="text-gray-500 font-medium">
-              Supported Files
-            </h3>
-
+            <h3 className="text-gray-500 font-medium">Supported Files</h3>
             <p className="text-2xl font-bold text-green-600 mt-2">
               PDF, TXT, MD
             </p>
           </div>
-
         </div>
 
-        {/* Recent Uploads */}
         <section className="mt-8 bg-white p-6 rounded-xl shadow-md">
           <h2 className="text-xl font-bold text-gray-800 mb-4">
             Recent Uploads
@@ -174,9 +157,7 @@ function Dashboard() {
           {loading ? (
             <p className="text-gray-500">Loading recent uploads...</p>
           ) : recentUploads.length === 0 ? (
-            <p className="text-gray-500">
-              No documents uploaded yet.
-            </p>
+            <p className="text-gray-500">No documents uploaded yet.</p>
           ) : (
             <div className="space-y-3">
               {recentUploads.map((document) => (
@@ -197,28 +178,22 @@ function Dashboard() {
           )}
         </section>
 
-        {/* Upload Section */}
         <section className="mt-8">
           <UploadDocument />
         </section>
 
-        {/* Conversation Search */}
         <section className="mt-8">
           <ConversationSearch />
         </section>
 
-        {/* Documents Section */}
         <section className="mt-8">
           <DocumentList />
         </section>
-
       </main>
 
-      {/* Footer */}
       <footer className="text-center text-gray-500 py-6">
         © 2026 AI Knowledge Assistant. All rights reserved.
       </footer>
-
     </div>
   );
 }

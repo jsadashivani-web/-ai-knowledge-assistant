@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+const API_URL = "https://ai-knowledge-assistant-nv85.onrender.com";
+
 function DocumentPreview({ documentId }) {
   const [content, setContent] = useState("");
   const [showPreview, setShowPreview] = useState(false);
@@ -13,8 +15,12 @@ function DocumentPreview({ documentId }) {
 
       const token = localStorage.getItem("token");
 
+      if (!token) {
+        throw new Error("Please log in to preview this document.");
+      }
+
       const response = await fetch(
-        `http://localhost:5000/api/documents/${documentId}`,
+        `${API_URL}/api/documents/${documentId}`,
         {
           headers: {
             Authorization: `Bearer ${token}`
